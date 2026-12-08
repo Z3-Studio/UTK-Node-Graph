@@ -39,7 +39,7 @@ namespace Z3.NodeGraph.Core
         public GraphController RootController { get; private set; }
 
         // Interface properties
-        public Component Component => this;
+        public MonoBehaviour Component => this;
         public VariableInstanceList ReferenceVariables => graphVariablesComponent.ReferenceVariables;
         public CachedComponents CachedComponents { get; private set; }
         public float OwnerActivationTime { get; private set; }

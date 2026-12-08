@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 using Z3.UIBuilder.Core;
 using Z3.Utils.ExtensionMethods;
@@ -65,6 +66,8 @@ namespace Z3.NodeGraph.Core
         public virtual void ValidatePaste(List<string> itemsToCopy) { }
 
         public virtual void Paste(Dictionary<string, GraphSubAsset> copies) { }
+
+        protected CancellationTokenSource CreateLinkedTokenSource() => CancellationTokenSource.CreateLinkedTokenSource(GraphRunner.Component.destroyCancellationToken);
 
         public sealed override string ToString() => !string.IsNullOrEmpty(title) ? title : Info;
     }

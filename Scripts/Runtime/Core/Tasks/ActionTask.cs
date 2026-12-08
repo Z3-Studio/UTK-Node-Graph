@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Threading;
+using UnityEngine;
 using Z3.NodeGraph.Core;
 
 namespace Z3.NodeGraph.Tasks
@@ -12,15 +13,16 @@ namespace Z3.NodeGraph.Tasks
         public float NodeRunningTime => Time.time - NodeActivationTime;
 
         // TODO: Review it
-        // If a event call this method, before the UpdateActionTask, it will reset and call Start again
+        // EndAction outside an update leaves StopAction pending until the next update or StopTask
         private bool forceStop;
+
+        private CancellationTokenSource runCancellation;
 
         public State UpdateActionTask()
         {
             if (forceStop)
             {
-                forceStop = false;
-                StopAction();
+                StopRun();
                 return State;
             }
 
@@ -30,8 +32,7 @@ namespace Z3.NodeGraph.Tasks
                 UpdateAction();
                 if (State != State.Running)
                 {
-                    forceStop = false;
-                    StopAction();
+                    StopRun();
                 }
                 return State;
             }
@@ -44,8 +45,7 @@ namespace Z3.NodeGraph.Tasks
             // Check state
             if (State != State.Running)
             {
-                forceStop = false;
-                StopAction();
+                StopRun();
                 return State;
             }
 
@@ -55,8 +55,7 @@ namespace Z3.NodeGraph.Tasks
                 UpdateAction();
                 if (State != State.Running)
                 {
-                    forceStop = false;
-                    StopAction();
+                    StopRun();
                 }
                 return State;
             }
@@ -65,16 +64,44 @@ namespace Z3.NodeGraph.Tasks
 
         public void StopTask()
         {
-            if (State != State.Running)
+            if (State != State.Running && !forceStop)
                 return;
 
-            forceStop = false;
             StopAction();
             State = State.Resting;
+            forceStop = false;
+            CancelRun();
+        }
+
+        private void StopRun()
+        {
+            StopAction();
+            forceStop = false;
+            CancelRun();
+        }
+
+        private void CancelRun()
+        {
+            if (runCancellation == null)
+                return;
+
+            runCancellation.Cancel();
+            runCancellation.Dispose();
+            runCancellation = null;
+        }
+
+        /// <summary> Canceled when the action stops. Read it before the first await and pass it down </summary>
+        protected CancellationToken GetCancellationToken()
+        {
+            if (State != State.Running)
+                return new(true);
+
+            runCancellation ??= CreateLinkedTokenSource();
+            return runCancellation.Token;
         }
 
         protected void EndAction()
-        {
+        { 
             forceStop = true;
             State = State.Success;
         }

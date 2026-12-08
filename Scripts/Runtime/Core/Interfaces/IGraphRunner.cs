@@ -6,7 +6,7 @@ namespace Z3.NodeGraph.Core
     public interface IGraphRunner
     {
         /// <summary> Component associated GameObject </summary>
-        Component Component { get; }
+        MonoBehaviour Component { get; }
 
         /// <summary> Component pool of the associated GameObject </summary>
         CachedComponents CachedComponents { get; }

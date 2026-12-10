@@ -55,6 +55,17 @@ namespace Z3.NodeGraph.Core
             return new VariableReference<T>(variable);
         }
 
+        public VariableReference<T> TryGetVariable<T>(string variableName)
+        {
+            Type type = typeof(T);
+            VariableInstance variable = Values.FirstOrDefault(v => v.Name == variableName && type.IsAssignableFrom(v.OriginalType));
+
+            if (variable == null)
+                return null;
+
+            return new VariableReference<T>(variable);
+        }
+
         /// <summary> Find first Variable with type of T and name </summary>
         public VariableReference<T> GetVariable<T>(string variableName)
         {

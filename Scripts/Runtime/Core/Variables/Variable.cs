@@ -47,13 +47,13 @@ namespace Z3.NodeGraph.Core
             value = newType.GetDefaultValueForType();
         }
 
-        public void OnAfterDeserialize()
+        void ISerializationCallbackReceiver.OnAfterDeserialize()
         {
             value = Serializer.FromJson(serializedValue, OriginalType, serializedObjects);
             lastValue = value;
         }
 
-        public void OnBeforeSerialize()
+        void ISerializationCallbackReceiver.OnBeforeSerialize()
         {
             if (lastValue == value) // TODO: Fix it
                 return;

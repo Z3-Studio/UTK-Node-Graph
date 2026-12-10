@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Z3.NodeGraph.Core;
 using Z3.NodeGraph.Tasks;
@@ -116,6 +117,7 @@ namespace Z3.NodeGraph.TaskPack.Utilities
         public override string Info => $"Map Parameters {data}";
     }
 
+    [NoAutoStaticsCleanup]
     public class Mapper
     {
         private static readonly Dictionary<(Type, Type), List<(PropertyInfo, PropertyInfo)>> mapping = new();

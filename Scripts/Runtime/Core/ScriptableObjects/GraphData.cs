@@ -6,7 +6,6 @@ using Z3.UIBuilder.Core;
 
 namespace Z3.NodeGraph.Core
 {
-    [ReadOnly]
     public abstract class GraphData : ScriptableObject// TODO? : GraphData<T> where T : Node or Transition
     {
         [SerializeField] protected GraphVariables referenceVariables;

@@ -12,7 +12,6 @@ namespace Z3.NodeGraph.Editor
     {
         private ToolbarSearchField searchField;
 
-        private PropertyListField inheritedVariables;
         private OverrideVariableList overrideList;
         private VariableList declaredList;
 
@@ -24,8 +23,8 @@ namespace Z3.NodeGraph.Editor
             TitleView.AddTitle(root, "Graph Variables");
 
             SerializedProperty baseVariablesProperty = serializedObject.FindProperty("inheritedVariables");
-            inheritedVariables = new PropertyListField(baseVariablesProperty);
-            root.Add(inheritedVariables);
+            PropertyField inheritedField = new(baseVariablesProperty);
+            root.Add(inheritedField);
 
             searchField = new();
             searchField.RegisterCallback<ChangeEvent<string>>(OnSearchFieldChanged);
@@ -39,7 +38,7 @@ namespace Z3.NodeGraph.Editor
             declaredList = new VariableList(Target, Target.DeclaredVariables);
             root.Add(declaredList);
 
-            inheritedVariables.OnValueChanged += RedrawOverride;
+            root.TrackPropertyValue(baseVariablesProperty, _ => RedrawOverride());
 
             return root;
         }
@@ -47,11 +46,6 @@ namespace Z3.NodeGraph.Editor
         private void OnDisable()
         {
             EditorUtility.SetDirty(target);
-
-            if (inheritedVariables != null)
-            {
-                inheritedVariables.OnValueChanged -= RedrawOverride;
-            }
         }
 
         private void RedrawOverride()

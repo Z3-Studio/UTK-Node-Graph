@@ -68,7 +68,7 @@ namespace Z3.NodeGraph.Editor
 
                 // Applies the attributes of the generic class to the generic argument
                 FieldInfo relativeField = fieldInfo.FieldType.GetField(Parameter<object>.ValueField, ReflectionUtils.InstanceAccess);
-                ApplyAttributes(serializedProp, propertyField, relativeField, fieldInfo);
+                EditorBuilder.ApplyAttributes(serializedProp, propertyField, relativeField, fieldInfo);
             }
 
             displayName = property.displayName;
@@ -322,31 +322,6 @@ namespace Z3.NodeGraph.Editor
             variables.AddRange(convertedVariable);
 
             return variables;
-        }
-
-        [Obsolete("Work around, try to improve it")]
-        private static void ApplyAttributes(SerializedProperty serializedProperty, VisualElement propertyField, FieldInfo relativeFieldInfo, FieldInfo fieldInfo)
-        {
-            List<Z3VisualElementAttribute> attributes = fieldInfo.GetCustomAttributes<Z3VisualElementAttribute>().ToList();
-            if (attributes.Count == 0)
-                return;
-
-            propertyField.ExecuteWhenAttach(() =>
-            {
-                foreach (Z3VisualElementAttribute attribute in attributes)
-                {
-                    Type attributeType = attribute.GetType();
-                    if (UIBuilderCache.AttributeDrawers.TryGetValue(attributeType, out IZ3AttributeDrawer drawer))
-                    {
-                        drawer.Init(serializedProperty, propertyField, fieldInfo, attribute);
-                        if (drawer.CanDraw())
-                            continue;
-
-                        drawer.Init(serializedProperty, propertyField, relativeFieldInfo, attribute);
-                        drawer.Draw();
-                    }
-                }
-            });
         }
     }
 }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
@@ -17,7 +18,8 @@ using Z3.Utils.ExtensionMethods;
 namespace Z3.NodeGraph.Editor
 {
     [Obsolete("Is not working")]    
-    public class GenericParameterView : VisualElement
+    [AutoStaticsCleanup]
+    public partial class GenericParameterView : VisualElement
     {
         [UIElement] private Label parameterName;
         [UIElement] private VisualElement variableSelectionContainer;
@@ -55,20 +57,24 @@ namespace Z3.NodeGraph.Editor
 
             parameterT = property.GetValue<IParameter>();
             if (parameterT == null)
-                throw new System.NotImplementedException();
+                throw new NotImplementedException();
 
             SerializedProperty serializedProp = property.FindPropertyRelative(Parameter<object>.ValueField);
 
             if (serializedProp != null) // Interface ex
             {
-                propertyField = new PropertyField(serializedProp);
-                propertyField.label = string.Empty;
-                propertyField.style.width = new Length(100f, LengthUnit.Percent);
+                propertyField = new PropertyField(serializedProp)
+                {
+                    label = string.Empty,
+                    style =
+                    {
+                        width = new Length(100f, LengthUnit.Percent),
+                    }
+                };
+
                 parameterSlot.Add(propertyField);
 
-                // Applies the attributes of the generic class to the generic argument
-                FieldInfo relativeField = fieldInfo.FieldType.GetField(Parameter<object>.ValueField, ReflectionUtils.InstanceAccess);
-                EditorBuilder.ApplyAttributes(serializedProp, propertyField, relativeField, fieldInfo);
+                EditorBuilder.ApplyContainerAttributes(serializedProp, propertyField);
             }
 
             displayName = property.displayName;
